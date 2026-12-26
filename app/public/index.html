@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breath Garden — SmartSpectra file-input demo</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Breath Garden</h1>
+      <p class="sub">A calm garden that responds to real pulse and breathing signals measured by Presage SmartSpectra.</p>
+    </div>
+    <div class="badge" id="modeBadge">LIVE — SmartSpectra (file)</div>
+  </header>
+
+  <section class="consent" id="consentGate">
+    <h2>Consent &amp; data handling</h2>
+    <ul>
+      <li>This demo does <strong>not</strong> use your camera or microphone. It feeds a recorded, openly licensed research clip through SmartSpectra's documented <code>useFile()</code> input — the same pipeline a live camera uses — and labels it as file input everywhere.</li>
+      <li>Nothing is measured until you press the consent button below.</li>
+      <li>The clip stays on this machine and is not redistributed in the repository. The browser never receives the API key.</li>
+      <li>SmartSpectra telemetry is disabled (<code>enableTelemetry: false</code>). The SDK still contacts Presage to validate the API key and meter usage; there is no offline mode.</li>
+      <li>This is a wellbeing demo, not a medical device. It does not diagnose, treat, or monitor anyone covertly.</li>
+    </ul>
+    <label class="check">
+      <input type="checkbox" id="consentCheck">
+      I understand this uses a recorded file (not my camera) and I consent to starting the measurement.
+    </label>
+    <div class="row">
+      <button id="startBtn" disabled>Consent &amp; start measurement</button>
+      <button id="stopBtn" class="ghost" disabled>Stop</button>
+    </div>
+    <p class="status" id="status">Waiting for consent. No signals yet — placeholders only.</p>
+  </section>
+
+  <section class="cards">
+    <article class="card">
+      <h3>Pulse rate</h3>
+      <div class="value"><span id="pulseValue">--</span><small>bpm</small></div>
+      <canvas id="pulseCanvas" width="520" height="110"></canvas>
+      <p class="hint">Real SmartSpectra cardio metrics only. “--” means no reading has arrived yet.</p>
+    </article>
+    <article class="card">
+      <h3>Breathing rate</h3>
+      <div class="value"><span id="breathingValue">--</span><small>breaths/min</small></div>
+      <canvas id="breathingCanvas" width="520" height="110"></canvas>
+      <p class="hint">Real SmartSpectra breathing metrics only. The garden ring below follows this rate once it exists.</p>
+    </article>
+  </section>
+
+  <section class="garden" aria-label="Breathing garden visualisation">
+    <div class="ring" id="ring"></div>
+    <p id="gardenText">The garden is still. It only moves when a real breathing reading arrives.</p>
+  </section>
+
+  <footer>
+    <p>Recorded clip: MCD-rPPG dataset (CC BY 4.0), Egorov et al., <em>Gaze into the Heart</em>, ACM MM 2025, DOI 10.1145/3746027.3758255. Clip fetched locally by <code>npm run setup:clip</code>; not included in this repo.</p>
+    <p>Built with the Presage SmartSpectra SDK. #presagechallenge</p>
+  </footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

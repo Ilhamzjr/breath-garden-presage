@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+test-assets/*
+!test-assets/.gitkeep
+*.log
+.DS_Store
+artifacts/

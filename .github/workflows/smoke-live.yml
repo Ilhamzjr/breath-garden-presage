@@ -1,0 +1,81 @@
+name: SmartSpectra live smoke (file input)
+
+# Official Presage "Headless Testing in CI" path: recorded clip via
+# useFile(), real pulse + breathing required. Manual trigger only so the
+# free API-key credits are spent deliberately, never on every push.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install ffmpeg (clip transcode)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Fetch the CC BY 4.0 MCD-rPPG clip at runtime from the official
+      # dataset host. It is transcoded locally on the runner and never
+      # committed or uploaded — this repo does not redistribute dataset video.
+      - name: Fetch licensed clip at runtime (not redistributed)
+        run: npm run setup:clip
+
+      # The key comes only from the SMARTSPECTRA_API_KEY Actions secret.
+      # It is passed via env, never echoed; GitHub also masks secret values
+      # in logs. The smoke script itself never prints the key.
+      - name: Run live smoke (real pulse + breathing required)
+        id: smoke
+        env:
+          SMARTSPECTRA_API_KEY: ${{ secrets.SMARTSPECTRA_API_KEY }}
+        run: |
+          mkdir -p artifacts
+          set -o pipefail
+          npm run smoke:live 2>&1 | tee artifacts/smoke-live.log
+
+      - name: Write metrics summary (no key material)
+        if: always()
+        run: |
+          {
+            echo "# SmartSpectra live smoke — LIVE (file input)"
+            echo
+            echo "- Clip: MCD-rPPG CC BY 4.0, fetched at runtime, not redistributed"
+            echo "- Attribution: Egorov et al., Gaze into the Heart, ACM MM 2025, DOI 10.1145/3746027.3758255"
+            echo "- Smoke step outcome: ${{ steps.smoke.outcome }}"
+            echo
+            echo "## Last metric lines"
+            grep -E '^metrics ' artifacts/smoke-live.log | tail -n 20 || echo "(none)"
+            echo
+            echo "## Result line"
+            grep -E '^(OK|FAIL|BLOCKED):' artifacts/smoke-live.log || echo "(no result line)"
+          } > artifacts/metrics-summary.md
+          cat artifacts/metrics-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Only the log + summary are uploaded. The clip and node_modules are
+      # deliberately excluded; no secret value is written to these files.
+      - name: Upload smoke log and metrics summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smartspectra-smoke-live
+          path: |
+            artifacts/smoke-live.log
+            artifacts/metrics-summary.md
+          if-no-files-found: warn
+          retention-days: 30
