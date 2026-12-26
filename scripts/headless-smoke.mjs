@@ -34,11 +34,14 @@ const sdk = new SmartSpectraSDK({
   // Minimal set the app actually displays. Dropping HRV/abdomen reduces
   // CPU load on GPU-less lavapipe runners (processing_error / starved
   // metrics when the full bundles saturate the runner).
+  // Rates only — NO chest/abdomen trace metrics. Requesting
+  // CHEST_BREATHING makes validation demand more chest in view
+  // (code 7) and starves pulse on recorded clips; precedent:
+  // Hot Seat (DEV, SmartSpectra) fixed code 7 + missing pulse by
+  // requesting only BREATHING_RATE + PULSE_RATE.
   requestedMetrics: [
-    MetricType.CHEST_BREATHING,
     MetricType.BREATHING_RATE,
     MetricType.PULSE_RATE,
-    MetricType.ARTERIAL_PRESSURE_TRACE,
   ],
 });
 

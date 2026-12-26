@@ -1,5 +1,6 @@
 // Fetch ONE openly licensed MCD-rPPG clip from the official dataset host and
-// transcode a short H.264 MP4 for SmartSpectra useFile().
+// transcode a 90s H.264 MP4 (longer window = more chances for
+// validation code 0 to accumulate a 12s pulse average) for SmartSpectra useFile().
 //
 // Dataset: kyegorov/mcd_rppg on Hugging Face, license CC BY 4.0.
 // Paper: Egorov et al., "Gaze into the Heart", ACM MM 2025,
@@ -25,7 +26,7 @@ const url = `https://huggingface.co/datasets/kyegorov/mcd_rppg/resolve/main/${da
 const outDir = path.join(root, 'test-assets');
 const rawPath = path.join(outDir, path.basename(datasetFile));
 const clipPath = path.join(outDir, 'mcd-rppg-1477-before.mp4');
-const seconds = Number(process.env.CLIP_SECONDS || 60);
+const seconds = Number(process.env.CLIP_SECONDS || 90);
 const fps = Number(process.env.CLIP_FPS || 30);
 const startOffset = Number(process.env.CLIP_START_SECONDS || 30);
 

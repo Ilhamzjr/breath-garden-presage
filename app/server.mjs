@@ -31,6 +31,8 @@ try {
 const clients = new Set();
 let sdk = null;
 let running = false;
+const pulseHistory = [];
+const breathingHistory = [];
 let lastState = {
   type: 'state',
   mode: 'file',
@@ -89,11 +91,13 @@ async function startMeasurement() {
   sdk = new SmartSpectraSDK({
     apiKey: process.env.SMARTSPECTRA_API_KEY,
     enableTelemetry: false,
+    // Rates only, no chest trace: CHEST_BREATHING triggers
+    // validation code 7 (chest not visible) and starves pulse
+    // on recorded clips. Waveforms below plot the history of
+    // real rate readings instead of a chest/arterial trace.
     requestedMetrics: [
-      MetricType.CHEST_BREATHING,
       MetricType.BREATHING_RATE,
       MetricType.PULSE_RATE,
-      MetricType.ARTERIAL_PRESSURE_TRACE,
     ],
   });
 
@@ -102,13 +106,16 @@ async function startMeasurement() {
       const metrics = decodeMetrics(buf);
       const pulseBpm = latestValue(metrics.cardio?.pulseRate);
       const breathingBpm = latestValue(metrics.breathing?.rate);
+      if (pulseBpm !== null) pulseHistory.push(pulseBpm);
+      if (breathingBpm !== null) breathingHistory.push(breathingBpm);
       broadcast({
         status: 'measuring',
         detail: 'Real SmartSpectra metrics from recorded-file input.',
         ...(pulseBpm !== null ? { pulseBpm } : {}),
         ...(breathingBpm !== null ? { breathingBpm } : {}),
-        pulseWave: waveValues(metrics.cardio?.arterialPressureTrace),
-        breathingWave: waveValues(metrics.breathing?.upperTrace),
+        // History of real rate readings (no chest/arterial trace requested).
+        pulseWave: pulseHistory.slice(-120),
+        breathingWave: breathingHistory.slice(-120),
       });
     } catch (err) {
       broadcast({ status: 'metrics-decode-error', detail: String(err?.message || err) });
