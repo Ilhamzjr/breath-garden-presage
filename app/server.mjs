@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = path.join(root, 'app', 'public');
 const port = Number(process.env.PORT || 8091);
-const clipPath = path.resolve(root, process.env.CLIP_PATH || 'test-assets/mcd-rppg-1477-before.mp4');
+const clipPath = path.resolve(root, process.env.CLIP_PATH || 'test-assets/mcd-rppg-before.mp4');
 const clipFps = Number(process.env.CLIP_FPS || 30);
 
 // Minimal .env loader (no dependency). Real environment wins over .env.

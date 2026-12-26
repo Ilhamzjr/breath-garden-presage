@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const clipPath = path.resolve(root, process.argv[2] || process.env.CLIP_PATH || 'test-assets/mcd-rppg-1477-before.mp4');
+const clipPath = path.resolve(root, process.argv[2] || process.env.CLIP_PATH || 'test-assets/mcd-rppg-before.mp4');
 const fps = Number(process.env.CLIP_FPS || 30);
 
 if (!process.env.SMARTSPECTRA_API_KEY) {

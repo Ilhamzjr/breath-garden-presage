@@ -87,11 +87,15 @@ applies to any headless Linux box:
 ## Recorded clip attribution
 
 MCD-rPPG dataset, **CC BY 4.0**, via the official Hugging Face host
-(`kyegorov/mcd_rppg`). Default file: `video/1477_FullHDwebcam_before.avi`
-(frontal webcam view, resting state — face and chest in frame; the
-side-profile USBVideo view fails SmartSpectra chest-visibility validation),
-transcoded locally to a 90 s H.264 MP4
-at 30 fps and fed with `interframeDelayMs = 1000/30`.
+(`kyegorov/mcd_rppg`). Default file: `video/1414_FullHDwebcam_before.avi`
+(frontal webcam view, resting state — face centred with a broad,
+unobstructed upper chest; frame-checked at 30/60/120 s. An earlier
+subject failed SmartSpectra chest-visibility validation with the torso
+cut off at the bottom edge), transcoded locally to a 90 s H.264 MP4 at
+30 fps and fed with `interframeDelayMs = 1000/30`. The native 640×480
+recording is zoomed out slightly (576×432) and padded back to 640×480
+so the chest clears the bottom frame edge; no cropping, and the flat
+pad margin is not presented as recorded content.
 
 Egorov, K., Botman, S., Blinov, P., Zubkova, G., Ivaschenko, A.,
 Kolsanov, A., & Savchenko, A. (2025). *Gaze into the Heart: A Multi-View
