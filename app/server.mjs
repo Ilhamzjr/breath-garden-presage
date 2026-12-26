@@ -84,11 +84,17 @@ async function startMeasurement() {
     return { ok: false, error: String(err?.message || err) };
   }
 
-  const { SmartSpectraSDK, ProcessingStatus, breathingMetrics, cardioMetrics, decodeMetrics } = mod;
+  const { SmartSpectraSDK, ProcessingStatus, MetricType } = mod;
+  const { decodeMetrics } = await import('@smartspectra/node-sdk/messages');
   sdk = new SmartSpectraSDK({
     apiKey: process.env.SMARTSPECTRA_API_KEY,
     enableTelemetry: false,
-    requestedMetrics: [...breathingMetrics, ...cardioMetrics],
+    requestedMetrics: [
+      MetricType.CHEST_BREATHING,
+      MetricType.BREATHING_RATE,
+      MetricType.PULSE_RATE,
+      MetricType.ARTERIAL_PRESSURE_TRACE,
+    ],
   });
 
   sdk.on('metrics', (buf) => {

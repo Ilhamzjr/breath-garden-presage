@@ -22,18 +22,24 @@ if (!existsSync(clipPath)) {
   process.exit(2);
 }
 
-const {
-  SmartSpectraSDK,
-  ProcessingStatus,
-  breathingMetrics,
-  cardioMetrics,
-  decodeMetrics,
-} = await import('@smartspectra/node-sdk');
+const { SmartSpectraSDK, ProcessingStatus, SmartSpectraLogLevel, MetricType } =
+  await import('@smartspectra/node-sdk');
+// Official CI guide: decode via /messages (root export shape varies by version).
+const { decodeMetrics } = await import('@smartspectra/node-sdk/messages');
 
 const sdk = new SmartSpectraSDK({
   apiKey: process.env.SMARTSPECTRA_API_KEY,
   enableTelemetry: false,
-  requestedMetrics: [...breathingMetrics, ...cardioMetrics],
+  logLevel: SmartSpectraLogLevel.kInfo,
+  // Minimal set the app actually displays. Dropping HRV/abdomen reduces
+  // CPU load on GPU-less lavapipe runners (processing_error / starved
+  // metrics when the full bundles saturate the runner).
+  requestedMetrics: [
+    MetricType.CHEST_BREATHING,
+    MetricType.BREATHING_RATE,
+    MetricType.PULSE_RATE,
+    MetricType.ARTERIAL_PRESSURE_TRACE,
+  ],
 });
 
 let sawPulse = false;
@@ -47,7 +53,16 @@ sdk.on('metrics', (buf) => {
   const breathing = metrics.breathing?.rate;
   if (pulse?.length) { sawPulse = true; lastPulse = pulse[pulse.length - 1]?.value ?? pulse[pulse.length - 1]; }
   if (breathing?.length) { sawBreathing = true; lastBreathing = breathing[breathing.length - 1]?.value ?? breathing[breathing.length - 1]; }
-  console.log(`metrics pulse=${lastPulse ?? '—'} breathing=${lastBreathing ?? '—'}`);
+  console.log(`metrics pulse=${lastPulse ?? '—'} breathing=${lastBreathing ?? '—'} pulseN=${pulse?.length ?? 0} breathingN=${breathing?.length ?? 0} traceN=${metrics.cardio?.arterialPressureTrace?.length ?? 0} chestN=${metrics.breathing?.upperTrace?.length ?? 0}`);
+});
+sdk.on('validationStatus', (code, ts, hint) => {
+  console.log(`validation code=${code} hint=${hint ?? ''} ts=${ts}`);
+});
+sdk.on('accumulatedMetrics', (buf) => {
+  try {
+    const m = decodeMetrics(buf);
+    console.log(`accumulated pulse=${m.cardio?.pulseRate?.length ?? 0} breathing=${m.breathing?.rate?.length ?? 0}`);
+  } catch (e) { console.error(`accumulated decode error: ${e.message}`); }
 });
 sdk.on('error', (code, message, retryable) => {
   console.error(`SmartSpectra error ${code}: ${message} (retryable=${retryable})`);

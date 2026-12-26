@@ -72,6 +72,18 @@ the key only from the `SMARTSPECTRA_API_KEY` Actions secret
 and uploads only `smoke-live.log` + `metrics-summary.md` as an artifact.
 The secret value is never printed or written to the artifact.
 
+GitHub-hosted runners have no GPU, and SmartSpectra's phasic-bp model loads
+through a Vulkan delegate: without a Vulkan ICD it fails with
+`Vulkan is not available: vkCreateInstance failed with
+ErrorIncompatibleDriver` and pulse readings never appear. The workflow
+therefore installs Mesa **lavapipe** (`mesa-vulkan-drivers`, a CPU
+implementation of Vulkan) and points `VK_ICD_FILENAMES`/`VK_DRIVER_FILES`
+at its ICD, so inference runs entirely on the runner CPU. The same fix
+applies to any headless Linux box:
+`sudo apt-get install -y mesa-vulkan-drivers`, then export
+`VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json`
+(filename varies by distro/arch).
+
 ## Recorded clip attribution
 
 MCD-rPPG dataset, **CC BY 4.0**, via the official Hugging Face host

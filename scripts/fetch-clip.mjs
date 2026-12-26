@@ -23,6 +23,7 @@ const rawPath = path.join(outDir, path.basename(datasetFile));
 const clipPath = path.join(outDir, 'mcd-rppg-1477-before.mp4');
 const seconds = Number(process.env.CLIP_SECONDS || 60);
 const fps = Number(process.env.CLIP_FPS || 30);
+const startOffset = Number(process.env.CLIP_START_SECONDS || 30);
 
 console.log('MCD-rPPG (CC BY 4.0) — Egorov et al., Gaze into the Heart, ACM MM 2025, DOI 10.1145/3746027.3758255');
 console.log(`Source: ${url}`);
@@ -46,15 +47,17 @@ if (!existsSync(rawPath)) {
   console.log('Raw clip already present locally; reusing it.');
 }
 
-// Transcode to widely supported H.264 MP4 at a fixed frame rate so the SDK
+// Skip the opening segment (subject settling / possible motion) and keep
+// encoding quality high: rPPG relies on subtle skin-colour changes that a
+// low-bitrate transcode can crush. Transcode to H.264 MP4 at fixed fps so SDK
 // can be fed with interframeDelayMs = 1000/fps. Face+chest framing is kept
 // as recorded; no cropping that would remove the breathing signal.
 const ffmpeg = spawnSync('ffmpeg', [
-  '-y', '-i', rawPath,
+  '-y', '-ss', String(startOffset), '-i', rawPath,
   '-t', String(seconds),
   '-vf', `fps=${fps}`,
   '-an',
-  '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+  '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
   clipPath,
 ], { stdio: 'inherit' });
 if (ffmpeg.status !== 0) throw new Error('ffmpeg transcode failed (is ffmpeg installed?)');

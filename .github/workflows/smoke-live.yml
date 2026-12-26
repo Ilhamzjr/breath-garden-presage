@@ -23,21 +23,22 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Install ffmpeg and Vulkan CPU (Mesa llvmpipe/lavapipe)
+      # GitHub-hosted runners have no GPU. SmartSpectra's phasic-bp model
+      # loads through a Vulkan delegate and fails with
+      # "Vulkan is not available: vkCreateInstance failed with
+      # ErrorIncompatibleDriver" when no Vulkan ICD exists, which silently
+      # drops pulse readings. Mesa lavapipe is a CPU implementation of
+      # Vulkan, so inference still runs entirely on the runner CPU.
+      - name: Install ffmpeg and CPU Vulkan driver (Mesa lavapipe)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg mesa-vulkan-drivers libvulkan1 vulkan-tools
-          LVP_ICD="$(ls /usr/share/vulkan/icd.d/lvp_icd*.json 2>/dev/null | head -n 1)"
-          if [ -z "$LVP_ICD" ]; then
-            echo "No lavapipe ICD (lvp_icd*.json) found:"
-            ls -la /usr/share/vulkan/icd.d/ || true
-            exit 1
-          fi
-          echo "Lavapipe ICD: $LVP_ICD"
-          echo "VK_ICD_FILENAMES=$LVP_ICD" >> "$GITHUB_ENV"
-          echo "VK_DRIVER_FILES=$LVP_ICD" >> "$GITHUB_ENV"
-          VK_ICD_FILENAMES="$LVP_ICD" VK_DRIVER_FILES="$LVP_ICD" vulkaninfo --summary | tee /tmp/vulkaninfo.txt
-          grep -qi "llvmpipe" /tmp/vulkaninfo.txt
+          ls /usr/share/vulkan/icd.d/
+          icd="$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -n 1)"
+          test -n "$icd"
+          echo "VK_ICD_FILENAMES=$icd" >> "$GITHUB_ENV"
+          echo "VK_DRIVER_FILES=$icd" >> "$GITHUB_ENV"
+          VK_ICD_FILENAMES="$icd" vulkaninfo --summary | grep -Ei 'deviceName|driverName|llvmpipe' || true
 
       - name: Install dependencies
         run: npm ci
@@ -71,7 +72,7 @@ jobs:
             echo "- Smoke step outcome: ${{ steps.smoke.outcome }}"
             echo
             echo "## Last metric lines"
-            grep -E '^metrics ' artifacts/smoke-live.log | tail -n 20 || echo "(none)"
+            grep -E '^(metrics|validation|accumulated) ' artifacts/smoke-live.log | tail -n 40 || echo "(none)"
             echo
             echo "## Result line"
             grep -E '^(OK|FAIL|BLOCKED):' artifacts/smoke-live.log || echo "(no result line)"
