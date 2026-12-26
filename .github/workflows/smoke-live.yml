@@ -23,10 +23,21 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Install ffmpeg (clip transcode)
+      - name: Install ffmpeg and Vulkan CPU (Mesa llvmpipe/lavapipe)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg mesa-vulkan-drivers libvulkan1 vulkan-tools
+          LVP_ICD="$(ls /usr/share/vulkan/icd.d/lvp_icd*.json 2>/dev/null | head -n 1)"
+          if [ -z "$LVP_ICD" ]; then
+            echo "No lavapipe ICD (lvp_icd*.json) found:"
+            ls -la /usr/share/vulkan/icd.d/ || true
+            exit 1
+          fi
+          echo "Lavapipe ICD: $LVP_ICD"
+          echo "VK_ICD_FILENAMES=$LVP_ICD" >> "$GITHUB_ENV"
+          echo "VK_DRIVER_FILES=$LVP_ICD" >> "$GITHUB_ENV"
+          VK_ICD_FILENAMES="$LVP_ICD" VK_DRIVER_FILES="$LVP_ICD" vulkaninfo --summary | tee /tmp/vulkaninfo.txt
+          grep -qi "llvmpipe" /tmp/vulkaninfo.txt
 
       - name: Install dependencies
         run: npm ci
