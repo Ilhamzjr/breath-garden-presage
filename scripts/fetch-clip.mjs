@@ -7,8 +7,12 @@
 // The clip is downloaded locally only and is gitignored — this repo does not
 // redistribute dataset video.
 //
-// Default file: video/1477_USBVideo_before.avi (phone-camera view, resting /
-// before exercise). Override with MCD_FILE=<path in dataset>.
+// Default file: video/1477_FullHDwebcam_before.avi (frontal webcam view,
+// resting / before exercise). The USBVideo view of this subject is a side
+// profile at the left frame edge with the chest cut off, which fails
+// SmartSpectra validation code 7 ("chest must be visible") and yields
+// breathing but no pulse. The frontal view keeps face + chest in frame.
+// Override with MCD_FILE=<path in dataset>.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -16,7 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const datasetFile = process.env.MCD_FILE || 'video/1477_USBVideo_before.avi';
+const datasetFile = process.env.MCD_FILE || 'video/1477_FullHDwebcam_before.avi';
 const url = `https://huggingface.co/datasets/kyegorov/mcd_rppg/resolve/main/${datasetFile}`;
 const outDir = path.join(root, 'test-assets');
 const rawPath = path.join(outDir, path.basename(datasetFile));

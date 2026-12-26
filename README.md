@@ -87,8 +87,10 @@ applies to any headless Linux box:
 ## Recorded clip attribution
 
 MCD-rPPG dataset, **CC BY 4.0**, via the official Hugging Face host
-(`kyegorov/mcd_rppg`). Default file: `video/1477_USBVideo_before.avi`
-(phone-camera view, resting state), transcoded locally to a 60 s H.264 MP4
+(`kyegorov/mcd_rppg`). Default file: `video/1477_FullHDwebcam_before.avi`
+(frontal webcam view, resting state — face and chest in frame; the
+side-profile USBVideo view fails SmartSpectra chest-visibility validation),
+transcoded locally to a 60 s H.264 MP4
 at 30 fps and fed with `interframeDelayMs = 1000/30`.
 
 Egorov, K., Botman, S., Blinov, P., Zubkova, G., Ivaschenko, A.,
